@@ -1,0 +1,104 @@
+msrv:
+  confidence_thresholds:
+    high: 0.85
+    medium: 0.60
+  semantic_similarity:
+    verified: 0.85
+    uncertain: 0.60
+  validation_mode: standard  # quick | standard | deep
+  cross_model_enabled: false
+  stream_partial_responses: true
+
+evidence:
+  sources:
+    - wikipedia_api
+    - vector_db
+    - knowledge_graph
+  fallback_enabled: true
+  cache_ttl_hours: 168
+  max_sources_per_claim: 3
+  timeout_seconds: 5
+
+llm:
+  provider: openai  # openai | ollama | lmstudio | huggingface
+  model: gpt-4-turbo-preview
+  temperature: 0.1
+  max_tokens: 2000
+  fallback_model: gpt-3.5-turbo
+
+  # Ollama settings (for local models, no API key needed)
+  ollama_base_url: http://localhost:11434
+  ollama_model: llama2
+
+  # LM Studio settings (local GUI with OpenAI-compatible API)
+  lmstudio_base_url: http://localhost:1234/v1
+  lmstudio_api_key: lm-studio
+
+  # HuggingFace settings (local transformers or HF Inference API)
+  huggingface_model: microsoft/Phi-3-mini-4k-instruct
+  huggingface_device: auto
+  # huggingface_token: hf_xxx  # Optional: for HF Inference API
+
+cache:
+  enabled: true
+  backend: redis
+  redis_url: redis://localhost:6379/0
+  ttl:
+    response_cache_hours: 24
+    evidence_cache_hours: 168
+    embedding_cache_hours: 720
+
+database:
+  url: postgresql+asyncpg://arm:arm@localhost:5432/arm
+  pool_size: 10
+  max_overflow: 20
+  echo: false
+
+logging:
+  level: info
+  format: json
+  audit_enabled: true
+  retention_days: 90
+  pii_redaction: true
+
+security:
+  prompt_injection_detection: true
+  max_prompt_length: 5000
+  rate_limit_per_minute: 100
+  jwt_secret_key: change-this-in-production
+  jwt_algorithm: HS256
+  jwt_expire_minutes: 60
+
+resilience:
+  circuit_breaker:
+    failure_threshold: 5
+    timeout_seconds: 30
+    half_open_max_calls: 3
+  retry:
+    max_attempts: 3
+    initial_delay_seconds: 1
+    max_delay_seconds: 8
+    exponential_base: 2
+  degraded_mode:
+    enabled: true
+    return_unverified_on_failure: true
+
+monitoring:
+  prometheus_enabled: true
+  prometheus_port: 9090
+  metrics_prefix: arm_
+  health_check_interval_seconds: 30
+
+api:
+  host: 0.0.0.0
+  port: 8000
+  workers: 4
+  cors_origins:
+    - http://localhost:3000
+    - http://localhost:8080
+  cors_allow_credentials: true
+  cors_allow_methods:
+    - GET
+    - POST
+  cors_allow_headers:
+    - "*"
